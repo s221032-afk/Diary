@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>解開日記簿</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2b1d14, #4a3222);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
+      color: #fff;
+      padding: 20px;
+    }
+    .card {
+      background: #f5ebd6;
+      color: #3a2a1d;
+      width: 100%;
+      max-width: 360px;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+    p.hint {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: #6e5845;
+    }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 24px;
+      letter-spacing: 8px;
+      text-align: center;
+      border: 2px solid #c4a988;
+      border-radius: 10px;
+      background: #fffdf8;
+      color: #3a2a1d;
+      outline: none;
+    }
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #8c5a32;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:active {
+      background: #704625;
+    }
+    #message {
+      margin-top: 14px;
+      font-size: 14px;
+      min-height: 20px;
+      color: #c0392b;
+      font-weight: bold;
+    }
+    #diaryContent {
+      display: none;
+      text-align: left;
+      margin-top: 16px;
+      padding: 16px;
+      background: #fffdf8;
+      border-left: 4px solid #8c5a32;
+      border-radius: 6px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .shake {
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="lockBox">
+    <div class="icon" id="lockIcon">🔒</div>
+    <h2 id="title">日記簿已上鎖</h2>
+    <p class="hint" id="subtitle">請輸入四位數密碼解鎖</p>
+
+    <div id="inputArea">
+      <input type="text" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••">
+      <button onclick="checkPassword()">解鎖</button>
+      <div id="message"></div>
+    </div>
+
+    <div id="diaryContent">
+      <p><strong>📅 解鎖成功！</strong></p>
+      <p>呢度係你解開密碼後想顯示嘅日記內容或者下一關線索。</p>
+    </div>
+  </div>
+
+  <script>
+    const CORRECT_PIN = "7668";
+
+    function checkPassword() {
+      const input = document.getElementById("pinInput").value.trim();
+      const message = document.getElementById("message");
+      const lockBox = document.getElementById("lockBox");
+
+      if (input === CORRECT_PIN) {
+        document.getElementById("lockIcon").textContent = "📖";
+        document.getElementById("title").textContent = "日記已打開";
+        document.getElementById("subtitle").style.display = "none";
+        document.getElementById("inputArea").style.display = "none";
+        document.getElementById("diaryContent").style.display = "block";
+      } else {
+        message.textContent = "密碼錯誤，請再試一次！";
+        lockBox.classList.remove("shake");
+        void lockBox.offsetWidth;
+        lockBox.classList.add("shake");
+        document.getElementById("pinInput").value = "";
+      }
+    }
+  </script>
+
+</body>
+</html>
