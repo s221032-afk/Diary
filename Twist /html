@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>解開日記簿</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2b1d14, #4a3222);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
+      color: #fff;
+      padding: 20px;
+    }
+    .card {
+      background: #f5ebd6;
+      color: #3a2a1d;
+      width: 100%;
+      max-width: 380px;
+      padding: 28px 20px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .icon { font-size: 48px; margin-bottom: 10px; }
+    h2 { margin: 0 0 8px; font-size: 22px; }
+    p.hint { margin: 0 0 20px; font-size: 14px; color: #6e5845; }
+    .dials {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .dial {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #3a2a1d;
+      padding: 8px 6px;
+      border-radius: 12px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+    }
+    .dial button.step {
+      width: 52px;
+      height: 34px;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+      background: #6e5845;
+      color: #fffdf8;
+      border-radius: 8px;
+    }
+    .dial .num {
+      width: 52px;
+      height: 54px;
+      line-height: 54px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #f5ebd6;
+      background: linear-gradient(180deg, #1b120c 0%, #4a3222 50%, #1b120c 100%);
+      margin: 6px 0;
+      border-radius: 6px;
+      user-select: none;
+    }
+    button.unlock {
+      margin-top: 8px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #8c5a32;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.unlock:active { background: #704625; }
+    #message {
+      margin-top: 14px;
+      font-size: 14px;
+      min-height: 20px;
+      color: #c0392b;
+      font-weight: bold;
+    }
+    #diaryContent {
+      display: none;
+      text-align: left;
+      margin-top: 16px;
+      padding: 16px;
+      background: #fffdf8;
+      border-left: 4px solid #8c5a32;
+      border-radius: 6px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .shake { animation: shake 0.3s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="lockBox">
+    <div class="icon" id="lockIcon">🔒</div>
+    <h2 id="title">日記簿已上鎖</h2>
+    <p class="hint" id="subtitle">扭動四個密碼輪盤解鎖</p>
+
+    <div id="inputArea">
+      <div class="dials" id="dials"></div>
+      <button class="unlock" onclick="checkPassword()">解鎖</button>
+      <div id="message"></div>
+    </div>
+
+    <div id="diaryContent">
+      <p><strong>📅 解鎖成功！</strong></p>
+      <p>呢度係你解開密碼後想顯示嘅日記內容或者下一關線索。</p>
+    </div>
+  </div>
+
+  <script>
+    const CORRECT_PIN = "7668";
+    const digits = [0, 0, 0, 0];
+    const dialsEl = document.getElementById("dials");
+
+    function renderDials() {
+      dialsEl.innerHTML = "";
+      digits.forEach((val, idx) => {
+        const dial = document.createElement("div");
+        dial.className = "dial";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "step";
+        upBtn.textContent = "▲";
+        upBtn.onclick = () => {
+          digits[idx] = (digits[idx] + 1) % 10;
+          renderDials();
+        };
+
+        const num = document.createElement("div");
+        num.className = "num";
+        num.textContent = val;
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "step";
+        downBtn.textContent = "▼";
+        downBtn.onclick = () => {
+          digits[idx] = (digits[idx] + 9) % 10;
+          renderDials();
+        };
+
+        dial.appendChild(upBtn);
+        dial.appendChild(num);
+        dial.appendChild(downBtn);
+        dialsEl.appendChild(dial);
+      });
+    }
+
+    function checkPassword() {
+      const current = digits.join("");
+      const message = document.getElementById("message");
+      const lockBox = document.getElementById("lockBox");
+
+      if (current === CORRECT_PIN) {
+        document.getElementById("lockIcon").textContent = "📖";
+        document.getElementById("title").textContent = "日記已打開";
+        document.getElementById("subtitle").style.display = "none";
+        document.getElementById("inputArea").style.display = "none";
+        document.getElementById("diaryContent").style.display = "block";
+      } else {
+        message.textContent = "密碼唔啱，再扭過！";
+        lockBox.classList.remove("shake");
+        void lockBox.offsetWidth;
+        lockBox.classList.add("shake");
+      }
+    }
+
+    renderDials();
+  </script>
+
+</body>
+</html>
